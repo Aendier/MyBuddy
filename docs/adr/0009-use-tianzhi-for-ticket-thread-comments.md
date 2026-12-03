@@ -24,6 +24,22 @@ MyBuddyChannel 的工单话题由 Buddy 机器人创建。所有话题内评论�
 | `botOpenDingTalkId` | `DPgZHVLp2SqpUArfkhLuMNxQCII3K0bgy` | 核对频道消息中的 `senderId` |
 | `robotCode` | `normal` | 群机器人列表返回值 |
 
-开新话题使用 MyBuddyChannel 已配置的 Buddy Webhook。Webhook 地址和签名密钥通过受控凭据入口管理。发前按工单号查重，发后核对频道、`senderId` 和 `openConvThreadId`，把话题 ID 写入工单登记。已有话题按本页的田志账号流程回复。
+开新话题使用 MyBuddyChannel 已配置的 Buddy Webhook。首次使用时按下方步骤配置本机凭据。已有话题按本页的田志账号流程回复。
 
 直接用 `robotCode=normal` 调 DWS 开话题曾返回 `400004`（机器人模板不存在）。如果当前会话无法使用 Buddy 的发送入口，把待发内容和错误记入工单登记。
+
+## 在 Windows 上配置 Buddy 发帖
+
+每台处理电脑用运行 Agent 的 Windows 账号，在 MyBuddy 仓库根目录打开 PowerShell，执行 `powershell.exe -NoProfile -File .\buddy-channel.ps1 Setup`。从 **MyBuddyChannel → 机器人 → Buddy** 复制 Webhook 到本机遮蔽输入框。若启用了自定义关键词，在第二个遮蔽输入框录入该关键词。凭据由 Windows 为当前用户加密后保存在 `%LOCALAPPDATA%\MyBuddy\buddy-channel.json`，同一电脑的同一 Windows 账号下各 Agent 可以共用。换电脑或 Windows 账号时单独配置。
+
+DWS 的 Webhook 发送命令接受 token，当前没有加签参数。若 Buddy 使用加签，需要能签名的受控发送入口。若配置了 IP 地址限制，发送端要在允许范围内。
+
+接手工单时，先按工单号查询频道里的既有话题。需要开新话题时，准备标题和 UTF-8 Markdown 正文，核对黄征在频道的成员身份。Webhook 的 `-MentionUserId` 使用通讯录中的组织 `userId`，频道的 `openDingTalkId` 用于核对成员和后续个人回复。
+
+```powershell
+powershell.exe -NoProfile -File .\buddy-channel.ps1 Check
+powershell.exe -NoProfile -File .\buddy-channel.ps1 Preview -Title $title -MarkdownPath $bodyPath -MentionUserId $memberUserId
+powershell.exe -NoProfile -File .\buddy-channel.ps1 Send -Title $title -MarkdownPath $bodyPath -MentionUserId $memberUserId
+```
+
+`Check` 检查本机是否能读取凭据以及 DWS 是否已安装。`Preview` 执行 DWS 的 dry-run，核对发送身份、标题和正文。用 `Send` 发送正式消息。发送后在频道读回消息，用上表的频道 ID 和 `senderId` 核对并登记 `openConvThreadId`。状态不明时先回查已有话题。
