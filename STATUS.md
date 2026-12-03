@@ -12,7 +12,7 @@
 - [用已读提交的差异判断新规则](docs/adr/0018-detect-new-rules-by-commit-diff.md)
 
 - [在原工单话题内嵌图片并验证下载](docs/adr/0015-send-images-in-ticket-thread-markdown.md)
-- [竞品对标与对比图交付规则（同分辨率、同位置）](docs/adr/0014-analyze-competitor-ui-before-implementation.md)
+- [竞品对标与对比图交付规则（改前、改后和竞品统一画布分辨率）](docs/adr/0014-analyze-competitor-ui-before-implementation.md)
 - [通用 Tip 仅制作内容预制体](docs/adr/0013-use-shared-tip-container.md)
 - [按设备登记 Unity 工作树，需要时再增加](docs/adr/0016-allocate-local-unity-worktrees.md)
 - [两个独立 Unity 工程与手动指派](docs/adr/0012-use-two-unity-worktrees-with-manual-assignment.md)（已替代）
