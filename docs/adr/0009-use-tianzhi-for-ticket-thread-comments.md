@@ -34,7 +34,7 @@ MyBuddyChannel 的工单话题由 Buddy 机器人创建。所有话题内评论�
 
 DWS 的 Webhook 发送命令接受 token，当前没有加签参数。若 Buddy 使用加签，需要能签名的受控发送入口。若配置了 IP 地址限制，发送端要在允许范围内。
 
-接手工单时，先按工单号查询频道里的既有话题。需要开新话题时，准备标题和 UTF-8 Markdown 正文，核对黄征在频道的成员身份。Webhook 的 `-MentionUserId` 使用通讯录中的组织 `userId`，频道的 `openDingTalkId` 用于核对成员和后续个人回复。
+接手工单时，先按工单号查询频道里的既有话题。需要开新话题时，准备标题和 UTF-8 Markdown 正文，核对黄征在频道的成员身份。按 [钉钉组织成员](../../UI-Team.md#钉钉组织成员) 查 Webhook 所需的组织 `userId`。2026-12-03 用田志账号查询黄征，频道已返回 `openDingTalkId`，组织 `userId` 暂未查到。此时可用田志在话题内按频道标识实际 @黄征。
 
 ```powershell
 powershell.exe -NoProfile -File .\buddy-channel.ps1 Check

@@ -1,5 +1,6 @@
 /.agent-status.lock
 /local/machine.json
+/local/members.json
 __pycache__/
 *.py[cod]
 /state/tmp*

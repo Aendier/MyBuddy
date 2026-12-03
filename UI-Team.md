@@ -17,3 +17,7 @@
 | 拼接 | 潘柏滔 | 潘柏滔 | 64706fbafeb3c82133a8208b | 姓名与项目成员匹配 |
 
 同在项目中的「何雨」账号用户 ID 为 `62649761cd1d02d18e5b3e1c`。
+
+## 钉钉组织成员
+
+本机已核实的钉钉成员映射保存在 `local/members.json`。按组织查询 `members` 的 `userId`，用于 Buddy Webhook 的 `-MentionUserId`。首次配置或字段为空时，用 DWS 通讯录核对姓名和组织，再填写查到的值。按发送账号查询 MyBuddyChannel 成员的 `openDingTalkId`，用于话题评论的实际 @。Teambition 工单操作使用上表的用户 ID。
