@@ -17,7 +17,7 @@
 - [先确认 UI 效果，再由负责人进游戏验收](docs/adr/0011-review-visuals-before-runtime-acceptance.md)
 - [按工单拆分状态文件](docs/adr/0010-store-state-per-ticket.md)
 - [一单一话题与 Agent 并行登记](docs/adr/0008-ticket-threads-and-agent-status.md)
-- [Buddy 开话题，田志在原话题下评论并 @黄征](docs/adr/0009-use-tianzhi-for-ticket-thread-comments.md)
+- [Buddy 机器人与频道参数、田志的话题回复方式](docs/adr/0009-use-tianzhi-for-ticket-thread-comments.md)
 - [沿用通用图标按钮尺寸及现有文字材质](docs/adr/0007-use-standard-icon-buttons-and-existing-font-materials.md)
 - [工单通知只发 MyBuddyChannel](docs/adr/0006-notify-mybuddy-channel-only.md)
 - [优先复用 UI 资源并沿用全局统一样式](docs/adr/0005-reuse-ui-assets-and-shared-components.md)
