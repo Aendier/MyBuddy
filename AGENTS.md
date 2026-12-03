@@ -3,12 +3,13 @@
 ## 接手与记录
 
 - 新会话先读 [STATUS.md](STATUS.md)，人员与 Teambition 账号对应关系查 [UI-Team.md](UI-Team.md)。开工前查看 state/ 下对应的工单页，并用登记工具核对占用。
-- 用户确认新增或修改跨工单规则后，当轮先更新本文件，再按新规则继续执行。把决定和适用范围记入 `docs/adr/`，并在 `STATUS.md` 的「已定」更新索引。旧决定被替代时保留原记录并标记 `Superseded`。新会话从这些项目文件接手。
+- 跨工单规则当轮写入本文件和 `docs/adr/`，更新 `STATUS.md` 的「已定」，然后提交并推送到 `origin/main`。只属于一张工单的进展留在 `state/`。旧决定被替代时保留原记录并标记 `Superseded`。术语写在 [CONTEXT.md](CONTEXT.md)。
+- 开工前先让协调仓库和 `origin/main` 快进对齐，再运行 `rules-check`。它用工单登记里的 `rules_commit` 比较 `AGENTS.md`、`CONTEXT.md`、`STATUS.md` 和 `docs/adr/`。结果为 `none` 时直接继续。结果为 `read_entries` 时读那三份入口文件，不通读历史 ADR。结果为 `read_diff` 时只读差异。读完后把打印的提交传给 `--rules-commit`。没有做完这一步，不 claim、不切分支、不改客户端。跨电脑的冲突看工单号和改动路径，不看本机目录名。
 - 工单执行中的状态和阻塞更新到 state/ 下对应的工单页。规则变动或需要交接整个项目时，更新 `STATUS.md`。
 
-## Agent 并行协作
-
-- 试点工单由用户手动指派。接手已指派的工单时，从 [STATUS.md](STATUS.md) 中选择可用的试点工程，并在该工单页登记处理会话和占用路径。每个占用中的试点工程由一个处理 Agent 使用。Unity Editor 按需打开，导入、预览、截图前核对 Editor 对应的工程路径。
+- 工单由用户手动指派。需要切分支或打开 Unity 的工单，使用本机一个独立 Git 工作树。并行数量不固定，没有可复用的工作树时再创建。每个占用中的工作树由一个处理 Agent 使用。Unity Editor 按需打开，导入、预览、截图前核对 Editor 对应的工程路径。
+- 本机目录写在不提交的 [local/machine.json](local/machine.example.json)。`base` 是这台电脑的客户端 Git 根目录，只用来拉取主干和创建工作树，不在其中切工单分支。`slots_dir` 放工作树，位于客户端仓库外面。换设备后如果没有这份文件，按示例写上该设备的路径。路径不存在时停止，不克隆客户端。
+- 接手工单前先运行 [ensure-slot.py](ensure-slot.py) 的 `acquire`。它复用干净、没有未推送提交、且未被占用的工作树。没有可复用目录时加 `--create`，从远端主干新建 `MyBuddy-UI-` 序号目录。随后 `claim` 登记打印出的工作树根目录。
 - 并行工单预先在工单页记录计划修改的仓库相对路径，并对照其他在办工单和待合并的改动。两个分支要修改同一预制体或其他共享资产时，先协调处理顺序。仅引用同一资源的工单仍可并行。
 - 每张工单的实时登记保存在 state/ 下同名的 Markdown 文件，记录会话 ID、状态、占用路径、分支、话题 ID、最近进展和更新时间。通过 [agent-status.py](agent-status.py) 更新登记。工具会锁定登记操作并检查所有工单的占用冲突。工单背景或交接说明可补在该页的「工单记录」中。
 - 接手工单后，在建话题、切分支或修改前先 `claim`。用本会话的唯一 ID 做 `--agent`。会在同一个本地 Git 目录切分支、操作其中的 Unity Editor 或导入资产时，登记仓库根目录。只修改可独立处理的文件且无需切分支或操作 Unity Editor 时，登记对应的绝对路径。开始操作新资源前先用 `update --resource` 补登记。
@@ -16,17 +17,20 @@
 - 开始执行、切分支、取得话题 ID、完成一次修改或验证、遇到阻塞、开始等待时，立即 `update`。长步骤提交后先记录正在运行的步骤，拿到结果再更新。任务结束或交接、且相关操作已经停止后，用 `finish` 释放路径，留下结果和下一步。话题 ID 继续供同一工单复用。
 
 ```powershell
-python -X utf8 'C:/Users/TU/Desktop/MyBuddy/agent-status.py' list
-python -X utf8 'C:/Users/TU/Desktop/MyBuddy/agent-status.py' claim SLG-12345 --agent '<会话 ID>' --resource '<仓库绝对路径>' --note '核对需求'
-python -X utf8 'C:/Users/TU/Desktop/MyBuddy/agent-status.py' update SLG-12345 --agent '<会话 ID>' --branch '<分支>' --thread-id '<已核验的话题 ID>' --note '已开话题，开始修改'
-python -X utf8 'C:/Users/TU/Desktop/MyBuddy/agent-status.py' finish SLG-12345 --agent '<会话 ID>' --status done --note '填写提交、验证结果或交接事项'
+python -X utf8 ./ensure-slot.py show
+python -X utf8 ./ensure-slot.py acquire --create
+python -X utf8 ./agent-status.py rules-check SLG-12345
+python -X utf8 ./agent-status.py list
+python -X utf8 ./agent-status.py claim SLG-12345 --agent '<会话 ID>' --resource '<ensure-slot 打印的工作树根目录>' --rules-commit '<rules-check 打印的 commit>' --note '核对需求'
+python -X utf8 ./agent-status.py update SLG-12345 --agent '<会话 ID>' --branch '<分支>' --thread-id '<已核验的话题 ID>' --rules-commit '<有新差异并读完后的 commit>' --note '已开话题，开始修改'
+python -X utf8 ./agent-status.py finish SLG-12345 --agent '<会话 ID>' --status done --note '填写提交、验证结果或交接事项'
 ```
 
 ## 工单处理
 
 1. 读取工单、相关父单、对照表和效果图。竞品对标需求先分析功能，再动手制作。核对竞品入口、用途、内容与数据来源、交互、可见状态及切换条件，以及布局层级、对齐、资源和自适应方式。截图或视频能证实的内容与待确认项分别记录。
    - 对照本项目同一功能的入口、业务规则和 UI 组件，落实哪些效果需要对标、哪些业务信息需要保留、哪些需要程序或其他职能支持。把状态与验收点写入工单页，登记占用并在 **MyBuddyChannel 频道**原话题发分析结论和改动目标，再改预制体。
-2. 先读取用户指定仓库的 `AGENTS.md`。所有改动都在开发分支上实施和提交，禁止直接提交或推送到主干。按仓库规则从最新远端主干创建分支，在分配给本工单的仓库目录内切换分支，并使用同一目录的 Unity 工程修改和验证。并行试点使用已批准的两个独立工作树，其他工单沿用用户指定的目录。新增工作树或工程副本按用户的隔离安排执行。切换前检查并保留已有本地改动。不同需求尽量独立建分支，同一系统内耦合度高的需求可以放在同一分支。涉及新功能、需要其他职能支持、或改动后会产生阻断的需求必须使用独立分支。这三种情况优先于共用分支的例外。尽量每张工单单独做一个提交。
+2. 先读取用户指定仓库的 `AGENTS.md`。所有改动都在开发分支上实施和提交，禁止直接提交或推送到主干。按仓库规则从最新远端主干创建分支，在分配给本工单的工作树内切换分支，并使用同一目录的 Unity 工程修改和验证。工作树由 [ensure-slot.py](ensure-slot.py) 按需分配或创建。切换前检查并保留已有本地改动。不同需求尽量独立建分支，同一系统内耦合度高的需求可以放在同一分支。涉及新功能、需要其他职能支持、或改动后会产生阻断的需求必须使用独立分支。这三种情况优先于共用分支的例外。尽量每张工单单独做一个提交。
 3. 可以通过调整样式、布局或界面结构完成，且不影响现有功能的，按上述分支规则直接修改并验证。禁止修改脚本。
    - 上述直接修改和需要其他职能支持的预制体修改，都应在达成工单目标的前提下优先复用已有节点和组件，尽量保留原有层级、节点名称与路径、被依赖的子节点顺序、序列化引用和事件绑定。确需调整结构或引用时，缩小改动范围，检查受影响的引用，并在交接中说明变更。
 4. 需要其他职能支持的，在独立分支先修改或新增预制体，完成可验证的界面部分。若直接修改现有预制体会影响当前功能，可以新增预制体供后续接入。反馈已完成的部分、尚未接入的部分、需要哪个职能提供什么，以及预期的显示或交互逻辑。有数据绑定或状态切换时，说明所需输入、触发条件和对应的界面表现。

@@ -6,10 +6,14 @@
 
 ## 已定
 
+- [协调仓库保存共享事实，本机路径留在本机](docs/adr/0017-share-rules-in-git-keep-paths-local.md)
+- [用已读提交的差异判断新规则](docs/adr/0018-detect-new-rules-by-commit-diff.md)
+
 - [在原工单话题内嵌图片并验证下载](docs/adr/0015-send-images-in-ticket-thread-markdown.md)
 - [竞品对标与对比图交付规则（同分辨率、同位置）](docs/adr/0014-analyze-competitor-ui-before-implementation.md)
 - [通用 Tip 仅制作内容预制体](docs/adr/0013-use-shared-tip-container.md)
-- [两个独立 Unity 工程与手动指派](docs/adr/0012-use-two-unity-worktrees-with-manual-assignment.md)
+- [按设备登记 Unity 工作树，需要时再增加](docs/adr/0016-allocate-local-unity-worktrees.md)
+- [两个独立 Unity 工程与手动指派](docs/adr/0012-use-two-unity-worktrees-with-manual-assignment.md)（已替代）
 - [先确认 UI 效果，再由负责人进游戏验收](docs/adr/0011-review-visuals-before-runtime-acceptance.md)
 - [按工单拆分状态文件](docs/adr/0010-store-state-per-ticket.md)
 - [一单一话题与 Agent 并行登记](docs/adr/0008-ticket-threads-and-agent-status.md)
@@ -23,21 +27,24 @@
 
 ## 现状
 
-- [SLG-29457 竞技场切磋列表](state/SLG-29457.md) 已交付，待游戏内验收。
-- [SLG-29456 竞技场 URaceCounter](state/SLG-29456.md) 已按 750×1334 基准收紧 Tip 的屏幕占比，提交 ffcc3dc5905。三种分辨率已在 Unity 验证，对比图已在原话题核验下载，待竞技场入口接入。
+- 2026-12-03 已用 Teambition 核对。项目为 `67526ee979ab2b2290c7c36b`。
+- [SLG-29457 竞技场切磋列表](state/SLG-29457.md) 在 Teambition 为已完成，迭代 1.3.520。本地记录仍待游戏内验收。父单 [SLG-29422](https://www.teambition.com/task/6b00f4215e23f3b1ebb44581) 也已完成。
+- [SLG-29456 竞技场 URaceCounter](state/SLG-29456.md) 本地已交付到 ffcc3dc5905。Teambition 拼接单仍是 1.3.530、待处理，执行人黄征。父单 [SLG-29421](https://www.teambition.com/task/6b00f420868afe267b28c0e3) 在 1.3.540，状态为策划文档完成，执行人梅万里。
 - 项目人员见 [UI-Team.md](UI-Team.md)，实时占用通过 [agent-status.py](agent-status.py) 的 list 命令查看。
 
-## 并行试点
+## 本机工程
 
-- Unity 工程 A 为 `D:/Project/UnityProject/slg_gz_client_branch/MyBuddy-UI-A/project`。
-- Unity 工程 B 为 `D:/Project/UnityProject/slg_gz_client_branch/MyBuddy-UI-B/project`。
-- 用户手动指派工单。每个 Agent 使用一个工作树，Editor 按需打开。开工前通过登记工具核实该目录的占用。
-- 试点基线 `8ba7183d325` 的项目版本为 `2022.3.62f2c1`。在已检查的本机安装目录中未找到此版本，首次导入与截图待验证。
+- 每台电脑的主干检出和工单工程目录写在不提交的 `local/machine.json`。共享文档不记录这些绝对路径。
+- 工单工程按需增加，目录名可以使用已有的 `MyBuddy-UI-A`、`MyBuddy-UI-B`，或新建 `MyBuddy-UI-` 加序号。
 
 ## 下一步
 
-首批按 2026-12-02 的 Teambition 1.3.530 竞技场拼接单分配。
+2026-12-03 先搭建多设备、多处理会话的协调方式。下面这些工单先不开工。
 
-- Agent 1 接 [SLG-29454 布阵界面](state/SLG-29454.md)，使用干净的 MyBuddy-UI-B 独立开发。
-- Agent 2 接 [SLG-29497 物品气泡](state/SLG-29497.md)，在 MyBuddy-UI-A 先核对共享影响和本地改动。切分支预检受 Guide.spriteatlas 本地改动阻塞。
-- [SLG-29460 ArenaMain3V3Team](https://www.teambition.com/task/6b00f442b6ba92e96613ffb3)和[SLG-29492 UIWidgetStageStart](https://www.teambition.com/task/6b00f462df34cfe7efa554c7)等待策划明确改动范围。
+- 布阵父单 [SLG-29420](https://www.teambition.com/task/6b00f41f2602cbf7ef4863e4) 在 1.3.540，状态为策划文档完成，执行人梅万里。拼接子单 [SLG-29454](state/SLG-29454.md) 用户确认已经完成，不再处理。UI 子单 SLG-29453 执行人杨清辉。前端子单 SLG-36458 执行人申志军。
+- 物品气泡拼接单 [SLG-29497](state/SLG-29497.md) 先不开工。它在 1.3.530、待处理，执行人黄征。父单 [SLG-29472](https://www.teambition.com/task/6b00f452cdf77a66835daf12) 在 1.3.540，策划文档完成。
+- [SLG-29456](state/SLG-29456.md) 不重新占用工作树。本地交付保留，Teambition 仍待处理，等程序接入竞技场入口。
+- [SLG-29457](state/SLG-29457.md) 不占用工程。Teambition 已完成，本地仍保留游戏内验收事项。
+- [SLG-29460](https://www.teambition.com/task/6b00f442b6ba92e96613ffb3) 的父单 [SLG-29423](https://www.teambition.com/task/6b00f421926b02d0982ad3e5) 和 [SLG-29492](https://www.teambition.com/task/6b00f462df34cfe7efa554c7) 的父单 [SLG-29469](https://www.teambition.com/task/6b00f450cc13bd59f278623a) 备注都是「问策划」。两张拼接单虽在 1.3.530 且待处理，范围明确前不改预制体。
+
+开工时在本机登记里找主干检出。主干检出不存在时停止，不克隆客户端。
