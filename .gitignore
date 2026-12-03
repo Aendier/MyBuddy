@@ -1,0 +1,4 @@
+/.agent-status.lock
+__pycache__/
+*.py[cod]
+/state/tmp*
