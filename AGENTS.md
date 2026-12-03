@@ -3,7 +3,8 @@
 ## 接手与记录
 
 - 新会话先读 [STATUS.md](STATUS.md)，人员与 Teambition 账号对应关系查 [UI-Team.md](UI-Team.md)。开工前查看 state/ 下对应的工单页，并用登记工具核对占用。
-- 跨工单规则当轮写入本文件和 `docs/adr/`，更新 `STATUS.md` 的「已定」，然后提交并推送到 `origin/main`。只属于一张工单的进展留在 `state/`。旧决定被替代时保留原记录并标记 `Superseded`。术语写在 [CONTEXT.md](CONTEXT.md)。
+- 跨工单、以后还要照做的决定，当轮主动写入本文件和 `docs/adr/`，更新 `STATUS.md` 的「已定」，然后提交并推送到 `origin/main`。不等待另一次提醒。只属于一张工单的进展留在 `state/`。旧决定被替代时保留原记录并标记 `Superseded`。术语写在 [CONTEXT.md](CONTEXT.md)。
+- 分发任务前，先把协调仓库快进到 `origin/main`，再查看 `AGENTS.md`、`CONTEXT.md`、`STATUS.md` 和 `docs/adr/` 自上次分发以来的差异。有新增就读完，再写任务说明，并把这次新规则写进说明。
 - 开工前先让协调仓库和 `origin/main` 快进对齐，再运行 `rules-check`。它用工单登记里的 `rules_commit` 比较 `AGENTS.md`、`CONTEXT.md`、`STATUS.md` 和 `docs/adr/`。结果为 `none` 时直接继续。结果为 `read_entries` 时读那三份入口文件，不通读历史 ADR。结果为 `read_diff` 时只读差异。读完后把打印的提交传给 `--rules-commit`。没有做完这一步，不 claim、不切分支、不改客户端。跨电脑的冲突看工单号和改动路径，不看本机目录名。
 - 工单执行中的状态和阻塞更新到 state/ 下对应的工单页。规则变动或需要交接整个项目时，更新 `STATUS.md`。
 
