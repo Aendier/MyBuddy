@@ -6,6 +6,7 @@
 
 ## 已定
 
+- [工单修改反馈只作参考，实现以效果图为准](docs/adr/0019-follow-effect-images-over-ai-feedback.md)
 - [协调仓库保存共享事实，本机路径留在本机](docs/adr/0017-share-rules-in-git-keep-paths-local.md)
 - [用已读提交的差异判断新规则](docs/adr/0018-detect-new-rules-by-commit-diff.md)
 
