@@ -28,17 +28,18 @@ def agent_status():
 def load_config():
     if not CONFIG.is_file():
         raise SlotError(
-            "缺少本机登记 local/machine.json。按 local/machine.example.json 写上这台电脑的 base 和 slots_dir。"
+            "缺少本机登记 local/machine.json。按 local/machine.example.json 写上这台电脑的 template、base 和 slots_dir。"
         )
     try:
         data = json.loads(CONFIG.read_text(encoding="utf-8"))
-        base = Path(data["base"])
+        template = Path(data["template"])
+        base = Path(data.get("base") or data["template"])
         slots_dir = Path(data["slots_dir"])
     except (OSError, ValueError, KeyError) as error:
         raise SlotError(f"本机登记无法读取（{error}）。") from error
-    if not base.is_absolute() or not slots_dir.is_absolute():
-        raise SlotError("base 和 slots_dir 必须是绝对路径。")
-    return base, slots_dir
+    if not template.is_absolute() or not base.is_absolute() or not slots_dir.is_absolute():
+        raise SlotError("template、base 和 slots_dir 必须是绝对路径。")
+    return template, base, slots_dir
 
 
 def git(args, cwd):
@@ -88,13 +89,12 @@ def slot_dirs(slots_dir):
     return [path for _, path in sorted(found, key=lambda item: item[0])]
 
 
-def same_repository(path, base):
+def is_slot_repo(path):
     try:
-        common = Path(git(["rev-parse", "--path-format=absolute", "--git-common-dir"], path))
+        toplevel = Path(git(["rev-parse", "--show-toplevel"], path)).resolve()
     except SlotError:
         return False
-    expected = (base / ".git").resolve()
-    return os.path.normcase(str(common.resolve())) == os.path.normcase(str(expected))
+    return os.path.normcase(str(toplevel)) == os.path.normcase(str(path.resolve()))
 
 
 def block_reason(path):
@@ -120,13 +120,13 @@ def block_reason(path):
     return None
 
 
-def inspect_slots(base, slots_dir, status, occupied):
+def inspect_slots(slots_dir, status, occupied):
     free = []
     skipped = []
     for path in slot_dirs(slots_dir):
         entry = {"path": str(path)}
-        if not same_repository(path, base):
-            entry["reason"] = "不是这个客户端的工作树"
+        if not is_slot_repo(path):
+            entry["reason"] = "不是独立的 Git 根目录"
             skipped.append(entry)
             continue
         resolved = os.path.normcase(str(path.resolve()))
@@ -155,12 +155,13 @@ def result_for(path, created, skipped):
 
 
 def show():
-    base, slots_dir = load_config()
-    base = require_base(base)
+    template, base, slots_dir = load_config()
+    template = require_base(template)
     status = agent_status()
     with status.locked():
-        free, skipped = inspect_slots(base, slots_dir, status, occupied_paths(status))
+        free, skipped = inspect_slots(slots_dir, status, occupied_paths(status))
     return {
+        "template": str(template),
         "base": str(base),
         "slots_dir": str(slots_dir),
         "free": [str(path) for path in free],
@@ -181,29 +182,64 @@ def next_path(slots_dir):
     return slots_dir / f"MyBuddy-UI-{number:02d}"
 
 
-def create_slot(base, target):
+def refresh_template(template):
+    template = require_base(template)
+    git(["fetch", "origin", "trunk"], template)
+    git(["checkout", "-B", "trunk", "origin/trunk"], template)
+    git(["reset", "--hard", "origin/trunk"], template)
+    git(["clean", "-fd"], template)
+    return template
+
+
+def copy_template(template, target):
+    result = subprocess.run(
+        [
+            "robocopy",
+            str(template),
+            str(target),
+            "/E",
+            "/COPY:DAT",
+            "/DCOPY:DAT",
+            "/R:1",
+            "/W:1",
+            "/NFL",
+            "/NDL",
+            "/NJH",
+            "/NJS",
+        ],
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+    )
+    if result.returncode >= 8:
+        detail = (result.stderr or result.stdout or "").strip()
+        raise SlotError(detail or f"复制模板失败，robocopy 退出码 {result.returncode}")
+
+
+def create_slot(template, target):
     if target.exists():
         raise SlotError(f"目标目录已存在：{target}")
+    template = refresh_template(template)
     target.parent.mkdir(parents=True, exist_ok=True)
-    git(["fetch", "origin", "trunk"], base)
-    git(["worktree", "add", "--detach", str(target), "origin/trunk"], base)
+    copy_template(template, target)
 
 
 def acquire(create):
-    base, slots_dir = load_config()
-    base = require_base(base)
+    template, _, slots_dir = load_config()
+    template = require_base(template)
     status = agent_status()
     target = None
     for _ in range(5):
         with status.locked():
-            free, skipped = inspect_slots(base, slots_dir, status, occupied_paths(status))
+            free, skipped = inspect_slots(slots_dir, status, occupied_paths(status))
             if free:
                 return result_for(free[0], False, skipped)
             if not create:
                 raise SlotError("没有可复用的工作树。需要新建时运行 acquire --create。")
             target = next_path(slots_dir)
         try:
-            create_slot(base, target)
+            create_slot(template, target)
             break
         except SlotError:
             if target.exists():
@@ -212,7 +248,7 @@ def acquire(create):
     else:
         raise SlotError("连续几次都没能新建工作树。")
     with status.locked():
-        free, skipped = inspect_slots(base, slots_dir, status, occupied_paths(status))
+        free, skipped = inspect_slots(slots_dir, status, occupied_paths(status))
     matched = [
         path for path in free
         if os.path.normcase(str(path.resolve())) == os.path.normcase(str(target.resolve()))

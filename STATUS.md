@@ -6,6 +6,7 @@
 
 ## 已定
 
+- [复制工单工程前，把复制模板重置到最新 trunk](docs/adr/0022-refresh-copy-template-before-duplicating.md)
 - [工单话题按固定版式书写](docs/adr/0021-format-channel-messages.md)
 - [分发前更新仓库并读新规则，规则当轮主动写入](docs/adr/0020-pull-rules-before-dispatch-and-record-them.md)
 - [工单修改反馈只作参考，实现以效果图为准](docs/adr/0019-follow-effect-images-over-ai-feedback.md)

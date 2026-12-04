@@ -165,25 +165,30 @@ def configured_base():
         return None
     try:
         data = json.loads(config.read_text(encoding="utf-8"))
-        raw = data["base"]
     except (OSError, ValueError, KeyError) as error:
         raise RegistryError(f"本机登记 local/machine.json 无法读取（{error}）。") from error
-    path = Path(raw)
-    if not path.is_absolute():
-        raise RegistryError("本机登记的 base 必须是绝对路径。")
-    if not path.exists():
-        raise RegistryError(f"本机登记的主干检出不存在：{path}")
-    return os.path.normcase(str(path.resolve()))
+    protected = []
+    for key in ("template", "base"):
+        raw = data.get(key)
+        if not raw:
+            continue
+        path = Path(raw)
+        if not path.is_absolute():
+            raise RegistryError(f"本机登记的 {key} 必须是绝对路径。")
+        if not path.exists():
+            raise RegistryError(f"本机登记的 {key} 不存在：{path}")
+        protected.append(os.path.normcase(str(path.resolve())))
+    return protected
 
 
 def reject_main_checkout(resources):
-    base = configured_base()
-    if base is None:
+    protected = configured_base()
+    if not protected:
         return
     for path in resources:
-        if os.path.normcase(path) == base:
+        if os.path.normcase(path) in protected:
             raise RegistryError(
-                f"{path} 是主干检出。请改用 ensure-slot.py acquire --create 分配的工作树。"
+                f"{path} 是复制模板或主干检出。请改用 ensure-slot.py acquire --create 分配的工单工程。"
             )
 
 

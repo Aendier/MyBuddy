@@ -1,5 +1,6 @@
 {
-  "base": "C:/UnityProject/slg_gz_client",
+  "template": "C:/UnityProject/slg_gz_client_origin",
+  "base": "C:/UnityProject/slg_gz_client_origin",
   "slots_dir": "C:/UnityProject/MyBuddy-slots",
   "machine": "pc-a"
 }
