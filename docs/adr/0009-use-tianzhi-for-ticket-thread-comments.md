@@ -36,6 +36,8 @@ DWS 的 Webhook 发送命令接受 token，当前没有加签参数。若 Buddy 
 
 接手工单时，先按工单号查询频道里的既有话题。需要开新话题时，准备标题和 UTF-8 Markdown 正文，核对黄征在频道的成员身份。按 [钉钉组织成员](../../UI-Team.md#钉钉组织成员) 查 Webhook 所需的组织 `userId`。2026-12-03 用田志账号查询黄征，频道已返回 `openDingTalkId`，组织 `userId` 暂未查到。此时可用田志在话题内按频道标识实际 @黄征。
 
+开帖按 [0021 工单话题的正文格式](0021-format-channel-messages.md) 书写，调用 `Send` 时不传 `-MentionUserId`。话题评论仍 @黄征。
+
 ```powershell
 powershell.exe -NoProfile -File .\buddy-channel.ps1 Check
 powershell.exe -NoProfile -File .\buddy-channel.ps1 Preview -Title $title -MarkdownPath $bodyPath -MentionUserId $memberUserId

@@ -76,6 +76,9 @@ if ([string]::IsNullOrWhiteSpace($Title) -or -not [IO.File]::Exists($MarkdownPat
     throw 'Provide the approved title and the path to the UTF-8 Markdown body.'
 }
 $body = [IO.File]::ReadAllText([IO.Path]::GetFullPath($MarkdownPath), [Text.Encoding]::UTF8)
+if ($null -ne $body) {
+    $body = $body.Replace("`r", '')
+}
 if ([string]::IsNullOrWhiteSpace($body)) {
     throw 'The Markdown body is empty.'
 }
@@ -83,7 +86,7 @@ if ($MentionUserId -and -not $body.Contains("@$MentionUserId")) {
     $body = "@$MentionUserId " + $body
 }
 if ($keyword -and -not $body.Contains($keyword)) {
-    $body += [Environment]::NewLine + [Environment]::NewLine + $keyword
+    $body += "`n`n" + $keyword
 }
 $dwsArguments = @(
     'chat', '+messages-send', '--as', 'webhook', '--webhook-token', $token,
